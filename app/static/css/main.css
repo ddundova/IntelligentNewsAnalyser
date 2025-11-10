@@ -1,0 +1,46 @@
+body {
+    background: #e5e5e5 !important;
+}
+
+.hero-section * {
+    background: #042c62;
+    color: white;
+}
+
+.hero-section {
+    padding: 3rem 0;
+}
+
+.container {
+    background-color: white;
+}
+
+#pad-top {
+    padding-top: 1em;
+}
+
+.news-card {
+    border-left: 4px solid #007bff;
+    transition: transform 0.2s;
+}
+.news-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+.category-badge {
+    font-size: 0.75em;
+}
+.stats-card {
+    background: #79c2ff;
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+.nav-link {
+    transition: 0.4s;
+}
+
+.nav-link:hover {
+    color: #e5e5e5;
+    background: #042c62;
+}

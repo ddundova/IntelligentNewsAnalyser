@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link href="/static/css/main.css?v=1" rel="stylesheet">
+</head>
+<body>
+    <div class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h1 class="display-4">Интелигентен новинарски анализатор</h1>
+                    <p class="lead">Най-актуалните новини, анализирани с изкуствен интелект</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Navigation -->
+        <nav class="navbar navbar-expand-md navbar-light bg-light mb-4 rounded">
+            <div class="container-fluid justify-content-center">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse justify-content-center mt-2" id="navbarNav">
+                    <div class="navbar-nav">
+                        <a class="nav-link active" href="/">Начало</a>
+                        <a class="nav-link" href="/all-news">Всички новини</a>
+                        <a class="nav-link" href="/news/search">Търсене</a>
+                        <a class="nav-link" href="/stats">Статистика</a>
+                        <a class="nav-link" href="/about">За нас</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </div>
+
+    <div class="container" id="pad-top">
+        <!-- Category Filter -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Филтър по категории</h5>
+
+                        <div class="row row-cols-3 row-cols-sm-4 row-cols-lg-6 g-2">
+                            <div class="col">
+                                <a href="/"
+                                   class="btn {% if not active_category %}btn-primary{% else %}btn-outline-primary{% endif %} w-100 btn-sm">
+                                    Всички
+                                </a>
+                            </div>
+                            {% for category in available_categories %}
+                            <div class="col">
+                                <a href="/category/{{ category }}"
+                                   class="btn {% if active_category == category %}btn-primary{% else %}btn-outline-secondary{% endif %} w-100 btn-sm">
+                                    {{ category }}
+                                </a>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page Title -->
+        <div class="row mb-4 mt-5">
+            <div class="col-8">
+                <h2>Последни новини</h2>
+            </div>
+            <div class="col-4 text-end">
+                <a href="/refresh" class="btn btn-primary">
+                    Събери нови новини
+                </a>
+            </div>
+        </div>
+
+        <!-- News Grid -->
+        {% if news %}
+        <div class="row">
+            {% for article in news %}
+            <div class="col-lg-6 col-md-12 mb-4">
+                <div class="card news-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge category-badge
+                                {% if article.category == 'Политика' %}bg-danger
+                                {% elif article.category == 'Спорт' %}bg-success
+                                {% elif article.category == 'Технологии' %}bg-primary
+                                {% elif article.category == 'Бизнес' %}bg-warning
+                                {% else %}bg-secondary{% endif %}">
+                                {{ article.category }}
+                            </span>
+                            <small class="text-muted">
+                                {{ article.published_at.strftime('%d.%m.%Y %H:%M') if article.published_at else 'Няма дата' }}
+                            </small>
+                        </div>
+
+                        <h5 class="card-title">{{ article.title }}</h5>
+                        <h6 class="card-subtitle mb-2 text-muted">
+                            {{ article.source }}
+                        </h6>
+
+                        {% if article.summary %}
+                        <div class="alert alert-light mt-2">
+                            <strong>🤖 AI Резюме:</strong> {{ article.summary }}
+                        </div>
+                        {% endif %}
+
+                        <p class="card-text">{{ article.content[:150] }}...</p>
+
+                        {% if article.keywords %}
+                        <div class="mt-2">
+                            <small class="text-muted">Ключови думи:</small>
+                            {% for keyword in article.keywords[:3] %}
+                                <span class="badge bg-light text-dark">{{ keyword }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <div class="mt-3">
+                            <a href="{{ article.url }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                Прочети пълния текст
+                            </a>
+
+                            <button class="btn btn-outline-info btn-sm ms-2"
+                                    onclick="analyzeSentiment('{{ article.id }}', this)">
+                                🤖 AI Анализ
+                            </button>
+                            <div id="analysis-{{ article.id }}" class="mt-2"></div>
+
+                            <small class="text-muted ms-2">
+                                {{ article.get_reading_time() }} мин. четене
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <!-- No News Message -->
+        <div class="alert alert-warning text-center">
+            <h4>Няма налични новини</h4>
+            <p>Можете да съберете актуални новини от бутона "Събери нови новини"</p>
+            <a href="/refresh" class="btn btn-primary">Събери новини сега</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <footer class="bg-dark text-white text-center py-4 mt-5">
+        <div class="container bg-dark">
+            <p>&copy; 2025 Интелигентен новинарски анализатор. Всички права запазени.</p>
+        </div>
+    </footer>
+
+   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <script>
+        async function analyzeSentiment(articleId, button) {
+            button.innerHTML = '🔄 Анализиране...';
+            button.disabled = true;
+
+            try {
+                const response = await fetch(`/analyze-sentiment/${articleId}`);
+                const data = await response.json();
+
+                const container = document.getElementById(`analysis-${articleId}`);
+
+                container.innerHTML = `
+                    <div class="alert alert-info mt-2">
+                        <strong>🤖 AI Анализ на тона:</strong>
+                        <div class="mt-2 text-center">
+                            <span class="badge ${getSentimentBadgeClass(data.sentiment)} fs-6 p-2">
+                                ${data.sentiment}
+                            </span>
+                        </div>
+                        <div class="mt-2 text-center">
+                            <small class="text-muted">
+                                Анализ на емоционалния тон на текста
+                            </small>
+                        </div>
+                    </div>
+                `;
+                container.style.display = 'block';
+
+                button.innerHTML = '🤖 AI Анализ (готово)';
+                button.classList.remove('btn-outline-info');
+                button.classList.add('btn-outline-success');
+
+            } catch (error) {
+                console.error('Error:', error);
+                const container = document.getElementById(`analysis-${articleId}`);
+                container.innerHTML = `
+                    <div class="alert alert-danger mt-2">
+                        Грешка при анализа. Опитайте отново.
+                    </div>
+                `;
+                container.style.display = 'block';
+
+                button.innerHTML = '🤖 AI Анализ';
+                button.disabled = false;
+            }
+        }
+
+        function getSentimentBadgeClass(sentiment) {
+            switch(sentiment) {
+                case 'Позитивен': return 'bg-success';
+                case 'Негативен': return 'bg-danger';
+                case 'Балансиран': return 'bg-primary';
+                default: return 'bg-secondary';
+            }
+        }
+        </script>
+</body>
+</html>
