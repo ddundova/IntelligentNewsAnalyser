@@ -41,3 +41,6 @@
 ### Предварителни изисквания
 - Python 3.8 или по-нова версия
 - API ключ от [NewsAPI](https://newsapi.org)
+
+## Render 
+- https://intelligentnewsanalyser.onrender.com
